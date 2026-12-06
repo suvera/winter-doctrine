@@ -26,6 +26,9 @@ use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
 use dev\winterframework\doctrine\common\TolerantDateTimeTzImmutableType;
 use Override;
+use dev\winterframework\doctrine\error\DoctrineError;
+use dev\winterframework\exception\code\ErrorCode;
+use dev\winterframework\exception\code\ErrorCodeCatalog;
 use Throwable;
 
 #[Module]
@@ -33,6 +36,11 @@ class DoctrineModule  implements WinterModule {
 
     #[Override]
     public function init(ApplicationContext $ctx, ApplicationContextData $ctxData): void {
+        // winter-boot 2.4+ registers module error codes; older versions have
+        // no catalog (winter-boot is not a Composer dependency of this module).
+        if (interface_exists(ErrorCode::class) && $ctx->hasBeanByClass(ErrorCodeCatalog::class)) {
+            $ctx->beanByClass(ErrorCodeCatalog::class)->register(DoctrineError::class, ['DOCTR']);
+        }
         Type::overrideType(Types::DATETIMETZ_IMMUTABLE, TolerantDateTimeTzImmutableType::class);
     }
 
