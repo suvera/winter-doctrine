@@ -29,6 +29,7 @@ use Doctrine\ORM\Configuration;
 use ReflectionClass;
 use Throwable;
 use WeakMap;
+use dev\winterframework\doctrine\error\DoctrineError;
 
 class DoctrineComponentBuilder {
     use Wlf4p;
@@ -259,7 +260,8 @@ class DoctrineComponentBuilder {
                 ObjectCreator::mapObject($ds, $dataSource, $ref);
             } catch (Throwable $e) {
                 self::logException($e);
-                throw new WinterException('Invalid Syntax in EntityManager configuration ', 0, $e);
+                throw new WinterException('Invalid Syntax in EntityManager configuration ', 0, $e)
+                    ->withWinterErrorCode(DoctrineError::INVALID_ENTITY_MANAGER_CONFIG);
             }
             $ds->setName($ds->getName() . self::DOCTRINE_SUFFIX);
 
@@ -275,7 +277,8 @@ class DoctrineComponentBuilder {
 
             $driver = $parsedParams['driver'] ?? $parsedParams['driverClass'] ?? '';
             if (!is_string($driver) || $driver === '') {
-                throw new WinterException('Malformed parameter "url". No driver found');
+                throw new WinterException('Malformed parameter "url". No driver found')
+                    ->withWinterErrorCode(DoctrineError::URL_DRIVER_MISSING);
             }
             $ds->setDriverClass($driver);
 
@@ -287,7 +290,8 @@ class DoctrineComponentBuilder {
             }
 
             if ($primary && $ds->isPrimary()) {
-                throw new WinterException('Two EntityManagers cannot have "isPrimary" set to "true"');
+                throw new WinterException('Two EntityManagers cannot have "isPrimary" set to "true"')
+                    ->withWinterErrorCode(DoctrineError::MULTIPLE_PRIMARY);
             }
 
             if ($ds->isPrimary()) {
@@ -298,7 +302,8 @@ class DoctrineComponentBuilder {
             }
 
             if (isset($this->dsConfig[$ds->getName()])) {
-                throw new WinterException('Two EntityManagers cannot have same "name" "' . $ds->getName() . '"');
+                throw new WinterException('Two EntityManagers cannot have same "name" "' . $ds->getName() . '"')
+                    ->withWinterErrorCode(DoctrineError::DUPLICATE_NAME);
             }
 
             $this->dsConfig[$ds->getName()] = $ds;
@@ -344,7 +349,8 @@ class DoctrineComponentBuilder {
                 $this->getEntityManager($name)
             );
         }
-        throw new WinterException('Could not find EmTransactionManager with name "' . $name . '"');
+        throw new WinterException('Could not find EmTransactionManager with name "' . $name . '"')
+            ->withWinterErrorCode(DoctrineError::EM_TXN_MANAGER_NOT_FOUND);
     }
 
     public function getPrimaryDbalTransactionManager(): DbalTransactionManager {
@@ -367,7 +373,8 @@ class DoctrineComponentBuilder {
                 $this->getConnection($name)
             );
         }
-        throw new WinterException('Could not find DbalTransactionManager with name "' . $name . '"');
+        throw new WinterException('Could not find DbalTransactionManager with name "' . $name . '"')
+            ->withWinterErrorCode(DoctrineError::DBAL_TXN_MANAGER_NOT_FOUND);
     }
 
     public function getPrimaryConnection(): Connection {
@@ -395,7 +402,8 @@ class DoctrineComponentBuilder {
         } else if (isset($this->dsConfig[$name])) {
             return $this->connections[$name] = $this->buildConnection($this->dsConfig[$name]);
         }
-        throw new WinterException('Could not find Database Connection with name "' . $name . '"');
+        throw new WinterException('Could not find Database Connection with name "' . $name . '"')
+            ->withWinterErrorCode(DoctrineError::CONNECTION_NOT_FOUND);
     }
 
     public function getPrimaryEntityManager(): EntityManager {
@@ -421,7 +429,8 @@ class DoctrineComponentBuilder {
         } else if (isset($this->dsConfig[$name])) {
             return $this->entityManagers[$name] = $this->buildEntityManager($this->dsConfig[$name]);
         }
-        throw new WinterException('Could not find EntityManager with name "' . $name . '"');
+        throw new WinterException('Could not find EntityManager with name "' . $name . '"')
+            ->withWinterErrorCode(DoctrineError::ENTITY_MANAGER_NOT_FOUND);
     }
 
     private function getPrimaryDsName(): string {
@@ -430,7 +439,8 @@ class DoctrineComponentBuilder {
                 return $dsConfig->getName();
             }
         }
-        throw new WinterException('Could not find Primary EntityManager');
+        throw new WinterException('Could not find Primary EntityManager')
+            ->withWinterErrorCode(DoctrineError::PRIMARY_ENTITY_MANAGER_NOT_FOUND);
     }
 
     /**

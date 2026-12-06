@@ -1,7 +1,1 @@
 # Error-code ratchet: may only shrink; empty before the 2.4 tag.
-DoctrineModule.php 7
-common/DoctrineComponentBuilder.php 9
-common/DoctrineDbConfig.php 1
-common/DoctrineTransactionObject.php 3
-lock/DbalLockStore.php 2
-multitenancy/MultiTenantManager.php 1

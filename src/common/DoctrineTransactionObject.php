@@ -11,6 +11,7 @@ use Doctrine\DBAL\Connection;
 use Override;
 use PDO;
 use Throwable;
+use dev\winterframework\doctrine\error\DoctrineError;
 
 /**
  * Shared state and connection handling for the ORM and DBAL transaction
@@ -186,16 +187,19 @@ abstract class DoctrineTransactionObject implements TransactionObject {
 
     #[Override]
     public function rollbackToSavepoint(Savepoint $point): void {
-        throw new SQLFeatureNotSupportedException('Savepoint is not supported by Doctrine transaction managers');
+        throw new SQLFeatureNotSupportedException('Savepoint is not supported by Doctrine transaction managers')
+            ->withWinterErrorCode(DoctrineError::SAVEPOINT_UNSUPPORTED);
     }
 
     #[Override]
     public function releaseSavepoint(Savepoint $point): void {
-        throw new SQLFeatureNotSupportedException('Savepoint is not supported by Doctrine transaction managers');
+        throw new SQLFeatureNotSupportedException('Savepoint is not supported by Doctrine transaction managers')
+            ->withWinterErrorCode(DoctrineError::SAVEPOINT_UNSUPPORTED);
     }
 
     #[Override]
     public function createSavepoint(): Savepoint {
-        throw new SQLFeatureNotSupportedException('Savepoint is not supported by Doctrine transaction managers');
+        throw new SQLFeatureNotSupportedException('Savepoint is not supported by Doctrine transaction managers')
+            ->withWinterErrorCode(DoctrineError::SAVEPOINT_UNSUPPORTED);
     }
 }

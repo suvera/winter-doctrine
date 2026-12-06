@@ -36,8 +36,10 @@ class DoctrineModule  implements WinterModule {
 
     #[Override]
     public function init(ApplicationContext $ctx, ApplicationContextData $ctxData): void {
-        // winter-boot 2.4+ registers module error codes; older versions have
-        // no catalog (winter-boot is not a Composer dependency of this module).
+        // winter-boot 2.4+ registers module error codes. winter-doctrine 2.4
+        // needs winter-boot 2.4 (its exceptions carry DOCTR codes); the guard
+        // only keeps boot itself from failing on an older winter-boot, which
+        // is not a Composer dependency of this module.
         if (interface_exists(ErrorCode::class) && $ctx->hasBeanByClass(ErrorCodeCatalog::class)) {
             $ctx->beanByClass(ErrorCodeCatalog::class)->register(DoctrineError::class, ['DOCTR']);
         }
@@ -97,18 +99,18 @@ class DoctrineModule  implements WinterModule {
             if (!isset($mtDs['name'])) {
                 throw new WinterException(
                     'multitenant-datasource DataSource configured without "name" parameter'
-                );
+                )->withWinterErrorCode(DoctrineError::MT_DATASOURCE_NAME_MISSING);
             }
             if (!isset($mtDs['providerClass'])) {
                 throw new WinterException(
                     'multitenant-datasource DataSource configured without "providerClass" parameter'
-                );
+                )->withWinterErrorCode(DoctrineError::MT_PROVIDER_CLASS_MISSING);
             }
 
             if (!class_exists($mtDs['providerClass'], true)) {
                 throw new ClassNotFoundException(
                     'multitenant-datasource providerClass does not exist "' . $mtDs['providerClass'] . '"'
-                );
+                )->withWinterErrorCode(DoctrineError::MT_PROVIDER_CLASS_NOT_FOUND);
             }
 
             TypeAssert::objectOfIsA(
@@ -174,7 +176,7 @@ class DoctrineModule  implements WinterModule {
                         . 'due to no qualifying bean with name '
                         . "'$emBeanName' available: expected single matching bean but found multiple "
                         . EntityManager::class
-                );
+                )->withWinterErrorCode(DoctrineError::BEAN_NAME_CONFLICT);
             }
 
             if ($ctx->hasBeanByName($txnBeanName)) {
@@ -183,7 +185,7 @@ class DoctrineModule  implements WinterModule {
                         . 'due to no qualifying bean with name '
                         . "'$txnBeanName' available: expected single matching bean but found multiple "
                         . EmTransactionManager::class
-                );
+                )->withWinterErrorCode(DoctrineError::BEAN_NAME_CONFLICT);
             }
 
             if ($ctx->hasBeanByName($dbalConnBeanName)) {
@@ -192,7 +194,7 @@ class DoctrineModule  implements WinterModule {
                         . 'due to no qualifying bean with name '
                         . "'$dbalConnBeanName' available: expected single matching bean but found multiple "
                         . Connection::class
-                );
+                )->withWinterErrorCode(DoctrineError::BEAN_NAME_CONFLICT);
             }
 
             if ($ctx->hasBeanByName($dbalTxnBeanName)) {
@@ -201,7 +203,7 @@ class DoctrineModule  implements WinterModule {
                         . 'due to no qualifying bean with name '
                         . "'$dbalTxnBeanName' available: expected single matching bean but found multiple "
                         . DbalTransactionManager::class
-                );
+                )->withWinterErrorCode(DoctrineError::BEAN_NAME_CONFLICT);
             }
 
             // ── Register standard (non-tenant) beans ──

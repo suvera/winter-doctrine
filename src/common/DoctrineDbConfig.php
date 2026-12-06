@@ -8,6 +8,7 @@ use dev\winterframework\exception\WinterException;
 use dev\winterframework\pdbc\datasource\DataSourceConfig;
 use dev\winterframework\stereotype\JsonProperty;
 use dev\winterframework\type\Arrays;
+use dev\winterframework\doctrine\error\DoctrineError;
 
 class DoctrineDbConfig extends DataSourceConfig {
     #[JsonProperty("doctrine.entityPaths")]
@@ -68,7 +69,8 @@ class DoctrineDbConfig extends DataSourceConfig {
             } else {
                 throw new WinterException('Invalid doctrine.filters entry ' . json_encode([$key => $value])
                     . ' in datasource ' . $this->getName()
-                    . ': expected name: class, or { name: ..., class: ... }');
+                    . ': expected name: class, or { name: ..., class: ... }')
+                    ->withWinterErrorCode(DoctrineError::INVALID_FILTER_CONFIG);
             }
         }
         return $out;

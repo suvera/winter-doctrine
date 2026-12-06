@@ -2,6 +2,8 @@
 
 Winter Doctrine is a module that provides easy configuration and access to Doctrine orm/dbal functionality from [WinterBoot](https://github.com/suvera/winter-boot) applications.
 
+winter-doctrine 2.4 needs winter-boot 2.4 or newer: its exceptions carry winter-boot error codes (area `DOCTR`, `WINTER-DOCTR-NNNN`), registered at startup.
+
 ### About Doctrine:
 
 - [https://www.doctrine-project.org/index.html](https://www.doctrine-project.org/index.html)

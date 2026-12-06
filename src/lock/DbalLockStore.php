@@ -12,6 +12,7 @@ use dev\winterframework\util\log\Wlf4p;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Throwable;
+use dev\winterframework\doctrine\error\DoctrineError;
 
 /**
  * Lock leases in a database table, through a Doctrine DBAL connection.
@@ -45,7 +46,8 @@ class DbalLockStore implements LockStore {
         bool $createTable = true,
     ) {
         if (!preg_match('/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)?$/', $table)) {
-            throw new WinterException('Invalid lock table name');
+            throw new WinterException('Invalid lock table name')
+                ->withWinterErrorCode(DoctrineError::INVALID_LOCK_TABLE);
         }
         $this->tableReady = !$createTable;
     }
@@ -116,7 +118,8 @@ class DbalLockStore implements LockStore {
             // The lock row would join that transaction and stay invisible to
             // other pods until it commits: not a lock at all.
             throw new WinterException('DbalLockStore: the connection is inside a transaction; use a'
-                . ' winter-doctrine connection bean (isolation) or a dedicated connection');
+                . ' winter-doctrine connection bean (isolation) or a dedicated connection')
+                ->withWinterErrorCode(DoctrineError::LOCK_IN_TRANSACTION);
         }
         try {
             $this->ensureTable($c);

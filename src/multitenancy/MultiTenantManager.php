@@ -25,6 +25,7 @@ use Doctrine\ORM\Configuration;
 use Doctrine\ORM\EntityManager;
 use Doctrine\DBAL\DriverManager;
 use Throwable;
+use dev\winterframework\doctrine\error\DoctrineError;
 
 /**
  * Manager for multi-tenant Doctrine access.
@@ -194,7 +195,7 @@ class MultiTenantManager {
             if (!$this->appCtx->hasBeanByClass($this->providerClassName)) {
                 throw new BeansDependencyException(
                     'TenantDataSourceProvider bean not found for class: ' . $this->providerClassName
-                );
+                )->withWinterErrorCode(DoctrineError::TENANT_PROVIDER_NOT_FOUND);
             }
             $this->tenantDataSourceProvider = $this->appCtx->beanByClass($this->providerClassName);
         }
