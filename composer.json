@@ -33,6 +33,9 @@
         "doctrine/orm": "^4.0",
         "symfony/cache": "8.1.x"
     },
+    "conflict": {
+        "suvera/winter-boot": "<2.4"
+    },
     "suggest": {
         "ext-swoole": "For coroutine-scoped EntityManagers under Swoole (per-coroutine delegates with automatic cleanup)",
         "ext-pdo_sqlite": "For using SQLite with Doctrine ORM",
